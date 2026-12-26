@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas Nayeli</title>
+  <style>
+    /* Reset and base styling */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: #0b192c;
+      background-image: radial-gradient(circle at 50% 0%, #1d3c63 0%, #102a43 45%, #0b192c 100%);
+      color: #f0f4f8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Full screen snow and confetti canvas */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Main app wrapper */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px 16px 40px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Stage visibility */
+    .stage {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      flex: 1;
+    }
+
+    .stage.active {
+      display: flex;
+    }
+
+    .stage-center {
+      justify-content: center;
+      padding-bottom: 24px;
+    }
+
+    /* Glass cards */
+    .card {
+      width: 100%;
+      background: rgba(16, 42, 67, 0.72);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .card-gold {
+      border-color: rgba(246, 211, 101, 0.45);
+      background: rgba(16, 42, 67, 0.82);
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #f6d365;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .title-lg {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .title-md {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .title-sm {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: #f6d365;
+      margin-bottom: 4px;
+    }
+
+    .gold-text {
+      color: #f6d365;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #d9e2ec;
+      margin-bottom: 22px;
+    }
+
+    /* Primary gold button */
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f6d365 0%, #e6b84c 100%);
+      color: #0b192c;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 50px;
+      box-shadow: 0 8px 24px rgba(246, 211, 101, 0.28);
+    }
+
+    .btn-gold:active {
+      opacity: 0.88;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f0f4f8;
+      border: 1px solid rgba(186, 230, 253, 0.3);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .btn-secondary:active {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Stage 1 Envelope Art */
+    .envelope-wrap {
+      margin: 0 auto 20px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Stage 2: Stationary Tree and Ornaments */
+    .tree-stage-box {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 320 / 380;
+      margin: 8px auto 14px auto;
+    }
+
+    .tree-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Strictly stationary ornament buttons */
+    .ornament-btn {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: radial-gradient(circle at 35% 30%, #3b5b84 0%, #163052 100%);
+      color: #d9e2ec;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      z-index: 3;
+      /* Zero transform transitions so nothing ever moves or teleports */
+    }
+
+    .ornament-btn.lit {
+      background: radial-gradient(circle at 35% 30%, #fff3b0 0%, #f6d365 65%, #c99728 100%);
+      border-color: #ffffff;
+      color: #0b192c;
+      box-shadow: 0 0 18px rgba(246, 211, 101, 0.85), 0 0 6px rgba(255, 255, 255, 0.9);
+    }
+
+    /* Glowing Star Trigger at top of tree */
+    .star-btn {
+      position: absolute;
+      left: 50%;
+      top: 10%;
+      width: 56px;
+      height: 56px;
+      margin-left: -28px;
+      margin-top: -28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      opacity: 0.4;
+      z-index: 4;
+    }
+
+    .star-btn.ready {
+      opacity: 1;
+      cursor: pointer;
+      animation: starPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes starPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(246, 211, 101, 0.7)); }
+      50% { filter: drop-shadow(0 0 22px rgba(246, 211, 101, 1)); }
+    }
+
+    .note-box {
+      width: 100%;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: rgba(16, 42, 67, 0.78);
+      border: 1px solid rgba(246, 211, 101, 0.38);
+      border-radius: 18px;
+      padding: 12px 16px;
+    }
+
+    .note-box-title {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #f6d365;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .note-box-text {
+      font-size: 14px;
+      color: #f0f4f8;
+    }
+
+    /* Stage 3: 3-Tap CSS 3D Gift Box */
+    .gift-container {
+      width: 180px;
+      height: 180px;
+      margin: 26px auto 24px auto;
+      position: relative;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .gift-box {
+      position: relative;
+      width: 150px;
+      height: 120px;
+      perspective: 600px;
+    }
+
+    .gift-base {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 150px;
+      height: 100px;
+      background: linear-gradient(145deg, #1d4e89 0%, #102a43 100%);
+      border: 2px solid #f6d365;
+      border-radius: 8px;
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .gift-ribbon-v {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 24px;
+      height: 100%;
+      margin-left: -12px;
+      background: linear-gradient(90deg, #e6b84c 0%, #f6d365 50%, #c99728 100%);
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 2px;
+      left: -8px;
+      width: 166px;
+      height: 30px;
+      background: linear-gradient(145deg, #245ea1 0%, #133457 100%);
+      border: 2px solid #f6d365;
+      border-radius: 6px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+      transition: transform 0.6s ease, opacity 0.5s ease;
+      transform-origin: center bottom;
+      z-index: 2;
+    }
+
+    .gift-lid-ribbon {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 24px;
+      height: 100%;
+      margin-left: -12px;
+      background: linear-gradient(90deg, #e6b84c 0%, #f6d365 50%, #c99728 100%);
+    }
+
+    .gift-bow {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      width: 60px;
+      height: 24px;
+      margin-left: -30px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .bow-loop {
+      width: 28px;
+      height: 22px;
+      border: 5px solid #f6d365;
+      border-radius: 50% 50% 10% 50%;
+      transform: rotate(-15deg);
+    }
+
+    .bow-loop.right {
+      border-radius: 50% 50% 50% 10%;
+      transform: rotate(15deg);
+    }
+
+    .gift-box.shake {
+      animation: giftShake 0.4s ease;
+    }
+
+    @keyframes giftShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-6deg); }
+      40% { transform: rotate(6deg); }
+      60% { transform: rotate(-4deg); }
+      80% { transform: rotate(4deg); }
+    }
+
+    .gift-box.opened .gift-lid {
+      transform: translateY(-90px) rotate(-22deg);
+      opacity: 0;
+    }
+
+    .tap-dots {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .tap-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(246, 211, 101, 0.5);
+    }
+
+    .tap-dot.filled {
+      background: #f6d365;
+    }
+
+    /* Stage 4: Finale */
+    .finale-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .divider {
+      width: 64px;
+      height: 1px;
+      background: rgba(246, 211, 101, 0.5);
+      margin: 14px auto;
+    }
+
+    .letter-text {
+      font-size: 14.5px;
+      color: #f0f4f8;
+      line-height: 1.65;
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .signature {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 20px;
+      color: #f6d365;
+    }
+
+    /* 100 Reasons section */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toggle-btn {
+      background: rgba(246, 211, 101, 0.15);
+      color: #f6d365;
+      border: 1px solid rgba(246, 211, 101, 0.45);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+
+    .reason-card {
+      background: linear-gradient(145deg, rgba(29, 78, 137, 0.45) 0%, rgba(11, 25, 44, 0.85) 100%);
+      border: 1px solid rgba(246, 211, 101, 0.4);
+      border-radius: 18px;
+      padding: 24px 18px;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .reason-counter {
+      font-size: 11px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #f6d365;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .reason-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-style: italic;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+
+    .reason-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .reasons-list {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .reason-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(186, 230, 253, 0.14);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #f0f4f8;
+    }
+
+    .reason-num {
+      color: #f6d365;
+      font-weight: 700;
+      min-width: 24px;
+    }
+
+    /* Trivia grid */
+    .trivia-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .trivia-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .trivia-card.revealed {
+      background: rgba(246, 211, 101, 0.14);
+      border-color: rgba(246, 211, 101, 0.55);
+    }
+
+    .trivia-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f6d365;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 3px;
+    }
+
+    .trivia-val {
+      font-size: 12.5px;
+      color: #d9e2ec;
+      line-height: 1.3;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Stage 1: Opening Screen -->
+    <section id="stage-1" class="stage stage-center active">
+      <div class="card card-gold text-center">
+        <div class="envelope-wrap">
+          <svg width="150" height="110" viewBox="0 0 150 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="14" width="138" height="88" rx="12" fill="#173a61" stroke="#f6d365" stroke-width="2.5"></rect>
+            <path d="M10 18L75 64L140 18" stroke="#f6d365" stroke-width="2.5" stroke-linejoin="round"></path>
+            <circle cx="75" cy="58" r="15" fill="#f6d365"></circle>
+            <path d="M75 65C75 65 68 60.2 68 56C68 53.6 69.9 51.9 72 51.9C73.4 51.9 74.5 52.7 75 53.8C75.5 52.7 76.6 51.9 78 51.9C80.1 51.9 82 53.6 82 56C82 60.2 75 65 75 65Z" fill="#0b192c"></path>
+          </svg>
+        </div>
+
+        <p class="eyebrow">christmas and 1 year together</p>
+        <h1 class="title-lg">Merry Christmas <span id="intro-gf-name" class="gold-text">Nayeli</span></h1>
+        <p class="subtitle">
+          i made this little website for u baby from <span id="intro-sender-name">Archith</span>. tap below whenever u are ready.
+        </p>
+
+        <button id="btn-start" type="button" class="btn-gold">open this</button>
+      </div>
+    </section>
+
+    <!-- Stage 2: Tree Stage -->
+    <section id="stage-2" class="stage stage-center">
+      <div class="card text-center">
+        <p id="tree-status" class="eyebrow">6 ornaments left</p>
+        <h2 id="tree-heading" class="title-md">tap each ornament to light it up</h2>
+
+        <div class="tree-stage-box">
+          <!-- Static Christmas Tree SVG -->
+          <svg class="tree-svg" width="320" height="380" viewBox="0 0 320 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="142" y="318" width="36" height="44" rx="4" fill="#5c3a21"></rect>
+            <polygon points="160,38 96,138 224,138" fill="#17453a" stroke="#2c6e5c" stroke-width="2"></polygon>
+            <polygon points="160,96 74,226 246,226" fill="#143c33" stroke="#2c6e5c" stroke-width="2"></polygon>
+            <polygon points="160,164 46,322 274,322" fill="#10322a" stroke="#2c6e5c" stroke-width="2"></polygon>
+          </svg>
+
+          <!-- Glowing Star Button -->
+          <button id="star-btn" type="button" class="star-btn" aria-label="Go to gift">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="#f6d365" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z"></path>
+            </svg>
+          </button>
+
+          <!-- 6 Strictly Stationary Ornament Buttons (48x48px) -->
+          <button type="button" class="ornament-btn" data-index="0" style="left: 50%; top: 30%;">1</button>
+          <button type="button" class="ornament-btn" data-index="1" style="left: 38%; top: 47%;">2</button>
+          <button type="button" class="ornament-btn" data-index="2" style="left: 62%; top: 49%;">3</button>
+          <button type="button" class="ornament-btn" data-index="3" style="left: 31%; top: 69%;">4</button>
+          <button type="button" class="ornament-btn" data-index="4" style="left: 51%; top: 67%;">5</button>
+          <button type="button" class="ornament-btn" data-index="5" style="left: 69%; top: 71%;">6</button>
+        </div>
+
+        <div class="note-box">
+          <div id="ornament-note-title" class="note-box-title hidden"></div>
+          <p id="ornament-note-text" class="note-box-text">tap each number on the tree to see a note about u</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 3: 3-Tap Gift Stage -->
+    <section id="stage-3" class="stage stage-center">
+      <div class="card card-gold text-center">
+        <p class="eyebrow">wrapped in blue and gold</p>
+        <h2 class="title-md">tap the gift to open it</h2>
+
+        <button id="gift-btn" type="button" class="gift-container" aria-label="Tap gift box">
+          <div id="gift-box" class="gift-box">
+            <div class="gift-lid">
+              <div class="gift-bow">
+                <div class="bow-loop"></div>
+                <div class="bow-loop right"></div>
+              </div>
+              <div class="gift-lid-ribbon"></div>
+            </div>
+            <div class="gift-base">
+              <div class="gift-ribbon-v"></div>
+            </div>
+          </div>
+        </button>
+
+        <div class="tap-dots">
+          <span class="tap-dot"></span>
+          <span class="tap-dot"></span>
+          <span class="tap-dot"></span>
+        </div>
+
+        <p id="gift-hint" class="subtitle" style="margin-bottom: 0;">tap 3 times to open it</p>
+      </div>
+    </section>
+
+    <!-- Stage 4: Finale -->
+    <section id="stage-4" class="stage">
+      <div class="finale-stack">
+
+        <!-- Heartfelt Letter Card -->
+        <div class="card card-gold text-center">
+          <p class="eyebrow">christmas and 1 year together</p>
+          <h1 class="title-lg gold-text">Merry Christmas</h1>
+          <p class="title-sm" style="color: #ffffff; font-size: 20px;">Nayeli Jocelyn Lopez Ybarra</p>
+          <div class="divider"></div>
+          <p id="final-letter-display" class="letter-text">
+            Merry Christmas my loveeeee this year has been amazing with you I have had SOOOOO much fun being with youuuu thank you for making me smile every day and letting me make you happy as well my love. Merry Christmas and even though I know the new years time can get you feeling down, happy new years too I promise I’ll do my best to make you happy this year and the nexttttt MERRY CHRISTMAS AGAIN MY LOVEEEEEE
+          </p>
+          <p class="signature">love u forever, <span id="final-sender-name">Archith</span></p>
+        </div>
+
+        <!-- 100 Reasons Card Deck + Full List -->
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h2 class="title-sm" style="margin-bottom: 2px;">100 reasons I love you</h2>
+              <p style="font-size: 12px; color: #bcccdc;">tap the card or use the buttons below</p>
+            </div>
+            <button id="toggle-list-btn" type="button" class="toggle-btn">see all 100</button>
+          </div>
+
+          <div id="deck-view">
+            <div id="reason-card" class="reason-card">
+              <div id="reason-counter" class="reason-counter">1 of 100</div>
+              <div id="reason-text" class="reason-text">your sweet smile</div>
+            </div>
+            <div class="reason-controls">
+              <button id="btn-prev" type="button" class="btn-secondary">previous</button>
+              <button id="btn-shuffle" type="button" class="btn-secondary" style="border-color: rgba(246, 211, 101, 0.45); color: #f6d365;">shuffle</button>
+              <button id="btn-next" type="button" class="btn-secondary">next</button>
+            </div>
+          </div>
+
+          <div id="list-view" class="reasons-list hidden"></div>
+        </div>
+
+        <!-- Proof I Actually Pay Attention Grid -->
+        <div class="card">
+          <h2 class="title-sm">proof I actually pay attention</h2>
+          <p style="font-size: 12px; color: #bcccdc;">tap any box to see what I remember about u</p>
+          <div id="trivia-grid" class="trivia-grid"></div>
+        </div>
+
+        <button id="btn-replay" type="button" class="btn-secondary" style="width: 100%; border-radius: 999px; min-height: 48px;">
+          replay from the start
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      // All 100 reasons verbatim
+      var reasons = [
+        "your sweet smile",
+        "your laugh",
+        "your beauty",
+        "your love for me",
+        "your personality",
+        "your confidence",
+        "your comfort",
+        "your positive energy",
+        "your beautiful eyes",
+        "your honesty",
+        "your support",
+        "your hair",
+        "your voice",
+        "your advice",
+        "your reassurance",
+        "your kindness",
+        "your jealousy",
+        "your courage",
+        "your support",
+        "your patience",
+        "your time",
+        "your excitement",
+        "your craziness",
+        "your intelligence",
+        "your creativity",
+        "your stories",
+        "your silliness",
+        "your ideas",
+        "your forgiveness",
+        "your understanding",
+        "your height (I am taller btw)",
+        "your attitude",
+        "your compliments",
+        "your questions",
+        "your awkwardness",
+        "your randomness",
+        "your humbleness",
+        "Your effort",
+        "your perspectives",
+        "your skills",
+        "your trust",
+        "your loyalty",
+        "your faith",
+        "your help",
+        "your nicknames",
+        "your respectfulness",
+        "your goals",
+        "your hopes",
+        "Your intentions",
+        "your empathy",
+        "your Success",
+        "your Accountability",
+        "your playfulness",
+        "your responses",
+        "your sarcasm",
+        "your activness",
+        "your Memory",
+        "your joy",
+        "your care",
+        "your gratefulness",
+        "your existence",
+        "your concern",
+        "your eyelashes",
+        "your excellence",
+        "your beliefs",
+        "your Emotions",
+        "your Name",
+        "your Photogenic",
+        "your \"flaws\" (according to u baby in my eyes you have none)",
+        "your presence",
+        "your Openness",
+        "your Dedication",
+        "your Mature",
+        "your hugssssss (I love them babyyyyyy)",
+        "your affection",
+        "your Promises",
+        "your funny",
+        "your Actions",
+        "your unique",
+        "your Childish (in some situations and I find it cute and I am also childish)",
+        "your soul",
+        "your Teasing",
+        "your reliable",
+        "your warmth",
+        "your worthiness",
+        "your words",
+        "your style",
+        "your Bravery",
+        "your Calmness",
+        "your genuine",
+        "your Curious",
+        "your gentleness",
+        "your compassion",
+        "your Wisdom",
+        "your Peacefulness",
+        "your spark",
+        "your neediness",
+        "your encouragement",
+        "your generosity",
+        "Your yourself, no matter what"
+      ];
+
+      // 6 sweet notes for the ornaments
+      var ornamentNotes = [
+        { title: "ice cream", text: "saving u the biggest scoop of mint chocolate chip and cotton candy too" },
+        { title: "ordinary days", text: "you always make ordinary days feel way better just by being around" },
+        { title: "flowers", text: "lilies and tulips for the prettiest girl ever" },
+        { title: "candy", text: "pink nerds and sour patch because sour always wins over sweet" },
+        { title: "animals", text: "just as cool as horses orcas and whale sharks" },
+        { title: "chill nights", text: "how to train your dragon avatar sprite and maybe electric guitar one day" }
+      ];
+
+      // Trivia items about her (no phone passcode)
+      var triviaItems = [
+        { label: "birthday and name", value: "I know your birthday is on February 27th and your middle name is Jocelyn." },
+        { label: "lego and avatar", value: "I know you love Lego and Avatar." },
+        { label: "kpop", value: "I know you like Keeho from P1Harmony and V from BTS." },
+        { label: "food", value: "I know you love McChickens and enchiladas." },
+        { label: "ice cream", value: "I know your favorite ice cream is mint chocolate chip, and cotton candy is second." },
+        { label: "animals", value: "I know your favorite animal is a horse, and your favorite sea animal is a whale shark or an orca." },
+        { label: "cake", value: "I know you like chocolate cake, ice cream cake, or red velvet cake." },
+        { label: "fruit and veggie", value: "I know your favorite vegetable is broccoli and your favorite fruit is watermelon." },
+        { label: "flowers", value: "I know your favorite flowers are lilys or tulips." },
+        { label: "season holiday color", value: "I know your favorite season is winter, your favorite holiday is Halloween, and your favorite color is blue." },
+        { label: "drink and song", value: "I know your favorite soda is Sprite and your favorite song by Bruno Mars is It Will Rain." },
+        { label: "candy and chocolate", value: "I know your favorite chocolate is Twix or Hersheys, and you prefer sour over sweet with pink Nerds first and Sour Patch second." },
+        { label: "guitar", value: "I know you want to play electric guitar." },
+        { label: "movies", value: "I know your favorite kids movie is How to Train Your Dragon, your favorite Twilight movie is 4 or 5, and your favorite comedy movie is White Chicks with Jackie Chan." },
+        { label: "rings and future", value: "I know you like smaller rings and you want 2 kids, max 3." }
+      ];
+
+      // Trivia items about her (no phone passcode)
+      var triviaItems = [
+        { label: "hobbies", value: "Lego and wants to play electric guitar" },
+        { label: "birthday", value: "Feb 27th" },
+        { label: "fav movies", value: "Avatar, How to Train Your Dragon, Twilight 4 or 5, and White Chicks" },
+        { label: "biases", value: "Keeho from P1Harmony and V from BTS" },
+        { label: "food", value: "enchiladas and McChicken" },
+        { label: "ice cream", value: "mint chocolate chip and cotton candy second" },
+        { label: "fav animal", value: "horse" },
+        { label: "sea animals", value: "whale shark and orca" },
+        { label: "cake", value: "chocolate cake, ice cream cake, or red velvet cake" },
+        { label: "fruit and veggie", value: "watermelon and broccoli" },
+        { label: "flowers", value: "lilies and tulips" },
+        { label: "season", value: "winter" },
+        { label: "soda", value: "Sprite" },
+        { label: "holiday", value: "Halloween" },
+        { label: "bruno mars song", value: "It Will Rain" },
+        { label: "chocolate", value: "Twix and Hersheys" },
+        { label: "fav color", value: "blue" },
+        { label: "comedy actor", value: "Jackie Chan" },
+        { label: "candy", value: "pink Nerds and Sour Patch, prefers sour over sweet" },
+        { label: "jewelry", value: "likes smaller rings" },
+        { label: "future", value: "wants 2 kids, max 3" }
+      ];
+
+      // Canvas snow and confetti
+      var canvas = document.getElementById("bg-canvas");
+      var ctx = canvas.getContext("2d");
+      var width = 0;
+      var height = 0;
+      var snowflakes = [];
+      var confetti = [];
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      for (var s = 0; s < 55; s++) {
+        snowflakes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.2 + 0.8,
+          vy: Math.random() * 0.8 + 0.35,
+          vx: (Math.random() - 0.5) * 0.35,
+          a: Math.random() * 0.6 + 0.25
+        });
+      }
+
+      function spawnConfetti() {
+        var colors = ["#f6d365", "#ffeaa8", "#ffffff", "#9ed8ff"];
+        for (var i = 0; i < 90; i++) {
+          confetti.push({
+            x: width * 0.5,
+            y: height * 0.48,
+            vx: (Math.random() - 0.5) * 10,
+            vy: Math.random() * -9 - 2,
+            size: Math.random() * 6 + 4,
+            color: colors[i % colors.length],
+            life: 1
+          });
+        }
+      }
+
+      function animateCanvas() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Snow
+        for (var i = 0; i < snowflakes.length; i++) {
+          var f = snowflakes[i];
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > height) {
+            f.y = -4;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width) f.x = 0;
+          if (f.x < 0) f.x = width;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, " + f.a + ")";
+          ctx.fill();
+        }
+
+        // Gold confetti
+        for (var j = confetti.length - 1; j >= 0; j--) {
+          var c = confetti[j];
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vy += 0.22;
+          c.life -= 0.012;
+          if (c.life <= 0) {
+            confetti.splice(j, 1);
+            continue;
+          }
+          ctx.globalAlpha = c.life;
+          ctx.fillStyle = c.color;
+          ctx.fillRect(c.x, c.y, c.size, c.size * 0.7);
+          ctx.globalAlpha = 1;
+        }
+
+        window.requestAnimationFrame(animateCanvas);
+      }
+      animateCanvas();
+
+      // Stage navigation
+      var stages = [
+        document.getElementById("stage-1"),
+        document.getElementById("stage-2"),
+        document.getElementById("stage-3"),
+        document.getElementById("stage-4")
+      ];
+
+      function goToStage(num) {
+        for (var i = 0; i < stages.length; i++) {
+          if (i === num - 1) {
+            stages[i].classList.add("active");
+          } else {
+            stages[i].classList.remove("active");
+          }
+        }
+        window.scrollTo(0, 0);
+      }
+
+      // Stage 1 -> Stage 2
+      document.getElementById("btn-start").addEventListener("click", function () {
+        goToStage(2);
+      });
+
+      // Stage 2: Ornaments
+      var ornamentBtns = document.querySelectorAll(".ornament-btn");
+      var starBtn = document.getElementById("star-btn");
+      var treeStatus = document.getElementById("tree-status");
+      var treeHeading = document.getElementById("tree-heading");
+      var noteTitle = document.getElementById("ornament-note-title");
+      var noteText = document.getElementById("ornament-note-text");
+      var litCount = 0;
+      var litFlags = [false, false, false, false, false, false];
+
+      ornamentBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = parseInt(btn.getAttribute("data-index"), 10);
+          if (!litFlags[idx]) {
+            litFlags[idx] = true;
+            litCount++;
+            btn.classList.add("lit");
+          }
+          var note = ornamentNotes[idx];
+          noteTitle.textContent = note.title;
+          noteTitle.classList.remove("hidden");
+          noteText.textContent = note.text;
+
+          var remaining = 6 - litCount;
+          if (remaining > 0) {
+            treeStatus.textContent = remaining + (remaining === 1 ? " ornament left" : " ornaments left");
+          } else {
+            treeStatus.textContent = "all lit up";
+            treeHeading.textContent = "tap the glowing star at the top";
+            starBtn.classList.add("ready");
+          }
+        });
+      });
+
+      starBtn.addEventListener("click", function () {
+        if (litCount >= 6) {
+          goToStage(3);
+        }
+      });
+
+      // Stage 3: 3-tap gift box
+      var giftBtn = document.getElementById("gift-btn");
+      var giftBox = document.getElementById("gift-box");
+      var giftHint = document.getElementById("gift-hint");
+      var tapDots = document.querySelectorAll(".tap-dot");
+      var giftTaps = 0;
+
+      giftBtn.addEventListener("click", function () {
+        if (giftTaps >= 3) return;
+        giftTaps++;
+        if (tapDots[giftTaps - 1]) {
+          tapDots[giftTaps - 1].classList.add("filled");
+        }
+
+        giftBox.classList.remove("shake");
+        void giftBox.offsetWidth;
+        giftBox.classList.add("shake");
+
+        if (giftTaps === 1) {
+          giftHint.textContent = "2 more taps";
+        } else if (giftTaps === 2) {
+          giftHint.textContent = "1 last tap";
+        } else {
+          giftHint.textContent = "opening";
+          giftBox.classList.add("opened");
+          spawnConfetti();
+          setTimeout(function () {
+            goToStage(4);
+          }, 850);
+        }
+      });
+
+      // Stage 4: 100 Reasons
+      var currentIdx = 0;
+      var reasonCounter = document.getElementById("reason-counter");
+      var reasonText = document.getElementById("reason-text");
+      var reasonCard = document.getElementById("reason-card");
+      var deckView = document.getElementById("deck-view");
+      var listView = document.getElementById("list-view");
+      var toggleListBtn = document.getElementById("toggle-list-btn");
+
+      function renderReason() {
+        reasonCounter.textContent = (currentIdx + 1) + " of " + reasons.length;
+        reasonText.textContent = reasons[currentIdx];
+      }
+
+      reasonCard.addEventListener("click", function () {
+        currentIdx = (currentIdx + 1) % reasons.length;
+        renderReason();
+      });
+
+      document.getElementById("btn-next").addEventListener("click", function () {
+        currentIdx = (currentIdx + 1) % reasons.length;
+        renderReason();
+      });
+
+      document.getElementById("btn-prev").addEventListener("click", function () {
+        currentIdx = (currentIdx - 1 + reasons.length) % reasons.length;
+        renderReason();
+      });
+
+      document.getElementById("btn-shuffle").addEventListener("click", function () {
+        var nextIdx = Math.floor(Math.random() * reasons.length);
+        if (nextIdx === currentIdx) {
+          nextIdx = (nextIdx + 1) % reasons.length;
+        }
+        currentIdx = nextIdx;
+        renderReason();
+      });
+
+      // Populate full scrollable list
+      reasons.forEach(function (txt, idx) {
+        var row = document.createElement("div");
+        row.className = "reason-row";
+        var numSpan = document.createElement("span");
+        numSpan.className = "reason-num";
+        numSpan.textContent = (idx + 1) + ".";
+        var txtSpan = document.createElement("span");
+        txtSpan.textContent = txt;
+        row.appendChild(numSpan);
+        row.appendChild(txtSpan);
+        listView.appendChild(row);
+      });
+
+      toggleListBtn.addEventListener("click", function () {
+        var showingList = !listView.classList.contains("hidden");
+        if (showingList) {
+          listView.classList.add("hidden");
+          deckView.classList.remove("hidden");
+          toggleListBtn.textContent = "see all 100";
+        } else {
+          deckView.classList.add("hidden");
+          listView.classList.remove("hidden");
+          toggleListBtn.textContent = "card view";
+        }
+      });
+
+      // Trivia grid
+      var triviaGrid = document.getElementById("trivia-grid");
+      triviaItems.forEach(function (item) {
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "trivia-card";
+
+        var label = document.createElement("span");
+        label.className = "trivia-label";
+        label.textContent = item.label;
+
+        var val = document.createElement("span");
+        val.className = "trivia-val";
+        val.textContent = "tap to see";
+
+        card.appendChild(label);
+        card.appendChild(val);
+
+        var open = false;
+        card.addEventListener("click", function () {
+          open = !open;
+          if (open) {
+            card.classList.add("revealed");
+            val.textContent = item.value;
+          } else {
+            card.classList.remove("revealed");
+            val.textContent = "tap to see";
+          }
+        });
+
+        triviaGrid.appendChild(card);
+      });
+
+      // Replay
+      document.getElementById("btn-replay").addEventListener("click", function () {
+        litCount = 0;
+        litFlags = [false, false, false, false, false, false];
+        ornamentBtns.forEach(function (btn) {
+          btn.classList.remove("lit");
+        });
+        starBtn.classList.remove("ready");
+        treeStatus.textContent = "6 ornaments left";
+        treeHeading.textContent = "tap each ornament to light it up";
+        noteTitle.classList.add("hidden");
+        noteText.textContent = "tap each number on the tree to see a note about u";
+
+        giftTaps = 0;
+        giftBox.classList.remove("opened", "shake");
+        tapDots.forEach(function (dot) {
+          dot.classList.remove("filled");
+        });
+        giftHint.textContent = "tap 3 times to open it";
+
+        goToStage(1);
+      });
+    })();
+  </script>
+</body>
+</html>
